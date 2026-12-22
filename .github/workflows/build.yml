@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        config:
+        include:
           - name: Android32
             target: android32
           - name: Android64
@@ -22,12 +22,13 @@ jobs:
       - name: Build Geode Mod
         uses: geode-sdk/build-geode-mod@main
         with:
-          target: ${{ matrix.config.target }}
+          target: ${{ matrix.target }}
+          configure-args: --platform android
 
       - name: Upload .geode artifact
         uses: actions/upload-artifact@v4
         with:
-          name: gdps-hub-${{ matrix.config.name }}
+          name: gdps-hub-${{ matrix.name }}
           path: |
             build/*.geode
             *.geode
