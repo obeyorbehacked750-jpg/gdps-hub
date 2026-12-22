@@ -1,8 +1,6 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/MenuLayer.hpp>
 #include <Geode/ui/Popup.hpp>
-#include <Geode/utils/clipboard.hpp>
-#include <Geode/utils/web.hpp>
 
 using namespace geode::prelude;
 USING_NS_CC;
@@ -44,6 +42,7 @@ protected:
         openBtn->setPosition({winSize.width / 2.f + 65.f, winSize.height * 0.38f});
         menu->addChild(openBtn);
 
+        (void)serverUrl;
         return true;
     }
 
