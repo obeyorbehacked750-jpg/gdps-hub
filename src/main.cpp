@@ -1,64 +1,66 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/MenuLayer.hpp>
-#include <Geode/ui/Popup.hpp>
 
 using namespace geode::prelude;
 USING_NS_CC;
 
-class GDPSHubPopup : public Popup<> {
+class GDPSHubPopup : public FLAlertLayer {
 protected:
-    bool setup() override {
-        this->setTitle("GDPS Hub");
+    bool init() {
+        if (!FLAlertLayer::init(nullptr, "GDPS Hub", "", "Close", nullptr, 340.f, false, 180.f, 0.8f)) {
+            return false;
+        }
 
-        auto winSize = m_mainLayer->getContentSize();
-        auto menu = CCMenu::create();
-        menu->setPosition({0.f, 0.f});
-        m_mainLayer->addChild(menu);
+        // Remove the default FLAlertLayer body text node if present so we can lay out custom controls
+        if (m_mainLayer) {
+            auto size = m_mainLayer->getContentSize();
 
-        // Pre-loaded DashBlock GDPS entry
-        const char* serverName = "DashBlock GDPS";
-        const char* serverUrl = "https://dashblockgd.ps.fhgdps.com";
+            auto* label = CCLabelBMFont::create("DashBlock GDPS", "bigFont.fnt");
+            label->setScale(0.65f);
+            label->setPosition({size.width / 2.f, size.height * 0.63f});
+            m_mainLayer->addChild(label);
 
-        auto label = CCLabelBMFont::create(serverName, "bigFont.fnt");
-        label->setScale(0.65f);
-        label->setPosition({winSize.width / 2.f, winSize.height * 0.62f});
-        m_mainLayer->addChild(label);
+            auto* urlLabel = CCLabelBMFont::create("dashblockgd.ps.fhgdps.com", "chatFont.fnt");
+            urlLabel->setScale(0.75f);
+            urlLabel->setColor({180, 210, 255});
+            urlLabel->setPosition({size.width / 2.f, size.height * 0.51f});
+            m_mainLayer->addChild(urlLabel);
 
-        auto copySpr = ButtonSprite::create("Copy URL");
-        auto copyBtn = CCMenuItemSpriteExtra::create(
-            copySpr,
-            this,
-            menu_selector(GDPSHubPopup::onCopyUrl)
-        );
-        copyBtn->setPosition({winSize.width / 2.f - 65.f, winSize.height * 0.38f});
-        menu->addChild(copyBtn);
+            auto* menu = CCMenu::create();
+            menu->setPosition({0.f, 0.f});
+            m_mainLayer->addChild(menu);
 
-        auto openSpr = ButtonSprite::create("Open");
-        auto openBtn = CCMenuItemSpriteExtra::create(
-            openSpr,
-            this,
-            menu_selector(GDPSHubPopup::onOpenUrl)
-        );
-        openBtn->setPosition({winSize.width / 2.f + 65.f, winSize.height * 0.38f});
-        menu->addChild(openBtn);
+            const char* serverUrl = "https://dashblockgd.ps.fhgdps.com";
 
-        (void)serverUrl;
+            auto* copySpr = ButtonSprite::create("Copy URL");
+            auto* copyBtn = CCMenuItemExt::createSpriteExtra(
+                copySpr,
+                [serverUrl](CCMenuItemSpriteExtra*) {
+                    clipboard::write(serverUrl);
+                    Notification::create("Copied DashBlock GDPS URL", NotificationIcon::Success)->show();
+                }
+            );
+            copyBtn->setPosition({size.width / 2.f - 65.f, size.height * 0.34f});
+            menu->addChild(copyBtn);
+
+            auto* openSpr = ButtonSprite::create("Open");
+            auto* openBtn = CCMenuItemExt::createSpriteExtra(
+                openSpr,
+                [serverUrl](CCMenuItemSpriteExtra*) {
+                    web::openLinkInBrowser(serverUrl);
+                }
+            );
+            openBtn->setPosition({size.width / 2.f + 65.f, size.height * 0.34f});
+            menu->addChild(openBtn);
+        }
+
         return true;
-    }
-
-    void onCopyUrl(CCObject*) {
-        clipboard::write("https://dashblockgd.ps.fhgdps.com");
-        Notification::create("Copied DashBlock GDPS URL", NotificationIcon::Success)->show();
-    }
-
-    void onOpenUrl(CCObject*) {
-        web::openLinkInBrowser("https://dashblockgd.ps.fhgdps.com");
     }
 
 public:
     static GDPSHubPopup* create() {
-        auto ret = new GDPSHubPopup();
-        if (ret->initAnchored(320.f, 190.f, "GJ_square01.png")) {
+        auto* ret = new GDPSHubPopup();
+        if (ret->init()) {
             ret->autorelease();
             return ret;
         }
@@ -81,10 +83,13 @@ class $modify(GDPSMenuLayer, MenuLayer) {
             spr = CCSprite::createWithSpriteFrameName("GJ_plusBtn_001.png");
         }
 
-        auto* btn = CCMenuItemSpriteExtra::create(
+        auto* btn = CCMenuItemExt::createSpriteExtra(
             spr,
-            this,
-            menu_selector(GDPSMenuLayer::onGDPSHub)
+            [](CCMenuItemSpriteExtra*) {
+                if (auto* popup = GDPSHubPopup::create()) {
+                    popup->show();
+                }
+            }
         );
         btn->setID("gdps-hub-button"_spr);
 
@@ -95,9 +100,5 @@ class $modify(GDPSMenuLayer, MenuLayer) {
         }
 
         return true;
-    }
-
-    void onGDPSHub(CCObject*) {
-        GDPSHubPopup::create()->show();
     }
 };
