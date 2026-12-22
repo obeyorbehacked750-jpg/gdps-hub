@@ -7,12 +7,28 @@ on:
 
 jobs:
   build-android:
-    runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        platform: [Android32, Android64]
+        config:
+          - name: Android32
+            target: android32
+          - name: Android64
+            target: android64
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: geode-sdk/build-geode-mod@main
+
+      - name: Build Geode Mod
+        uses: geode-sdk/build-geode-mod@main
         with:
-          platform: ${{ matrix.platform }}
+          target: ${{ matrix.config.target }}
+
+      - name: Upload .geode artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gdps-hub-${{ matrix.config.name }}
+          path: |
+            build/*.geode
+            *.geode
+          if-no-files-found: warn
