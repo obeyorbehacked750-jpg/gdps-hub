@@ -1,0 +1,12 @@
+{
+    "geode": "6.0.0",
+    "gd": {
+        "win": "2.2091",
+        "android": "2.2091"
+    },
+    "version": "v0.1.0",
+    "id": "chipy.gdps_hub",
+    "name": "GDPS Hub",
+    "developer": "Chipy",
+    "description": "Browse, copy, and open GDPS server links in-game."
+}
