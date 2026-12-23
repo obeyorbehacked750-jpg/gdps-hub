@@ -4,6 +4,12 @@
 using namespace geode::prelude;
 USING_NS_CC;
 
+namespace {
+    constexpr const char* kServerName = "DashBlock GDPS";
+    constexpr const char* kServerHost = "dashblockgd.ps.fhgdps.com";
+    constexpr const char* kServerUrl  = "https://dashblockgd.ps.fhgdps.com";
+}
+
 class GDPSHubPopup : public FLAlertLayer {
 protected:
     bool init() {
@@ -11,16 +17,15 @@ protected:
             return false;
         }
 
-        // Remove the default FLAlertLayer body text node if present so we can lay out custom controls
         if (m_mainLayer) {
             auto size = m_mainLayer->getContentSize();
 
-            auto* label = CCLabelBMFont::create("DashBlock GDPS", "bigFont.fnt");
+            auto* label = CCLabelBMFont::create(kServerName, "bigFont.fnt");
             label->setScale(0.65f);
             label->setPosition({size.width / 2.f, size.height * 0.63f});
             m_mainLayer->addChild(label);
 
-            auto* urlLabel = CCLabelBMFont::create("dashblockgd.ps.fhgdps.com", "chatFont.fnt");
+            auto* urlLabel = CCLabelBMFont::create(kServerHost, "chatFont.fnt");
             urlLabel->setScale(0.75f);
             urlLabel->setColor({180, 210, 255});
             urlLabel->setPosition({size.width / 2.f, size.height * 0.51f});
@@ -30,13 +35,11 @@ protected:
             menu->setPosition({0.f, 0.f});
             m_mainLayer->addChild(menu);
 
-            const char* serverUrl = "https://dashblockgd.ps.fhgdps.com";
-
             auto* copySpr = ButtonSprite::create("Copy URL");
             auto* copyBtn = CCMenuItemExt::createSpriteExtra(
                 copySpr,
-                [serverUrl](CCMenuItemSpriteExtra*) {
-                    clipboard::write(serverUrl);
+                [](CCMenuItemSpriteExtra*) {
+                    clipboard::write(kServerUrl);
                     Notification::create("Copied DashBlock GDPS URL", NotificationIcon::Success)->show();
                 }
             );
@@ -46,8 +49,8 @@ protected:
             auto* openSpr = ButtonSprite::create("Open");
             auto* openBtn = CCMenuItemExt::createSpriteExtra(
                 openSpr,
-                [serverUrl](CCMenuItemSpriteExtra*) {
-                    web::openLinkInBrowser(serverUrl);
+                [](CCMenuItemSpriteExtra*) {
+                    web::openLinkInBrowser(kServerUrl);
                 }
             );
             openBtn->setPosition({size.width / 2.f + 65.f, size.height * 0.34f});
@@ -93,8 +96,7 @@ class $modify(GDPSMenuLayer, MenuLayer) {
         );
         btn->setID("gdps-hub-button"_spr);
 
-        auto* menu = this->getChildByID("bottom-menu");
-        if (menu) {
+        if (auto* menu = this->getChildByID("bottom-menu")) {
             menu->addChild(btn);
             menu->updateLayout();
         }
